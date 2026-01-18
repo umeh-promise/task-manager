@@ -8,6 +8,10 @@ import { useModalStore } from "./store/modal";
 
 const store = useTasksStore();
 const modalStore = useModalStore();
+
+store.$subscribe((mutation, state) => {
+  localStorage.setItem("tasks", JSON.stringify(state.tasks));
+});
 </script>
 
 <template>
@@ -28,6 +32,9 @@ const modalStore = useModalStore();
 
     <div class="tasks">
       <Task v-for="task in store.filteredTasks" :task="task" :key="task.id" />
+      <h4 v-show="!store.tasks.length">
+        Your task list is empty. Add a task to see it here.
+      </h4>
     </div>
 
     <Modal v-if="modalStore.isModalOpen">
