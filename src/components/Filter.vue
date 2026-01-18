@@ -1,63 +1,42 @@
-<template>
-  <div>
-    <p v-if="title">{{ title }}
-    </p>
-    <div class="badges">
-      <Badge v-for="(item, index) in data" :key="index" :selected="modelValue.includes(item[valueLabel])"
-        @click="onClick(item[valueLabel])">
-        {{ item[titleLabel] }}
-      </Badge>
+<script setup>
+import { storeToRefs } from "pinia";
+import { useTasksStore } from "../store/tasks";
 
-      <span class="clear" v-if="modelValue && modelValue.length" @click="clear">
-        x clear
-      </span>
+const store = useTasksStore();
+
+const { filterBy } = storeToRefs(store);
+
+const { setFilter } = store;
+</script>
+
+<template>
+  <div class="filters">
+    <div>
+      <p>Filter by state</p>
+      <div class="badges">
+        <div
+          class="badge"
+          :class="{ selected: filterBy === 'todo' }"
+          @click="setFilter('todo')"
+        >
+          To-Do
+        </div>
+        <div
+          class="badge"
+          :class="{ selected: filterBy === 'done' }"
+          @click="setFilter('done')"
+        >
+          Done
+        </div>
+        <span class="clear" v-show="filterBy" @click="setFilter('')">
+          x clear
+        </span>
+      </div>
     </div>
   </div>
 </template>
 
-<script setup>
-import Badge from './Badge.vue';
-
-const props = defineProps({
-  title: {
-    type: String,
-    required: true
-  },
-  data: {
-    type: Array,
-    required: true
-  },
-  modelValue: {
-    type: Array,
-    required: true
-  },
-  valueLabel: {
-    type: String,
-    default: 'id'
-  },
-  titleLabel: {
-    type: String,
-    default: 'name'
-  }
-})
-
-const emit = defineEmits(['update:modelValue'])
-
-const onClick = (value) => {
-  if (props.modelValue.includes(value)) {
-    emit('update:modelValue', props.modelValue.filter(item => item !== value))
-  } else {
-    emit('update:modelValue', [...props.modelValue, value])
-  }
-}
-
-const clear = () => {
-  emit('update:modelValue', [])
-}
-
-</script>
-
-<style lang="scss">
+<style scoped lang="scss">
 .filters {
   display: flex;
   flex-direction: column;
@@ -80,7 +59,7 @@ const clear = () => {
   }
 
   .clear {
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 400;
     line-height: 16px;
     letter-spacing: 0em;
@@ -88,5 +67,23 @@ const clear = () => {
     cursor: pointer;
   }
 
+  .badge {
+    padding: 8px 7px;
+    background-color: var(--gray-color);
+    color: var(--black-color);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 16px;
+    letter-spacing: 0em;
+    text-align: left;
+    border-radius: 8px;
+    cursor: pointer;
+    user-select: none;
+
+    &.selected {
+      background-color: #e42c5f;
+      color: var(--white-color);
+    }
+  }
 }
 </style>
